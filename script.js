@@ -1119,13 +1119,22 @@ setTimeout(function(){
 }
 
 const map=L.map('map',{center:[37.5,-119],zoom:6,zoomControl:true});
+// Basemaps: all keyless. CARTO started requiring an API key for its tiles
+// on 2026-09-25, so Light/Dark now use Esri's free gray canvas tiles
+// (base + separate label layer). Esri canvas tiles stop at zoom 16.
+var ESRI_ATTR='Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
 var MAP_STYLES=[
-{name:'Light',url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',dot:'#e0e0e0',labelColor:'#1a1a2e',shadow:'0 1px 3px rgba(255,255,255,0.9),0 0 2px rgba(255,255,255,0.8)'},
-{name:'Dark',url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',dot:'#2d2d2d',labelColor:'#e8e0d4',shadow:'0 1px 4px rgba(0,0,0,0.9),0 0 2px rgba(0,0,0,0.9)'},
-{name:'Standard',url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',dot:'#8fbc8f',labelColor:'#1a1a2e',shadow:'0 1px 3px rgba(255,255,255,0.9),0 0 2px rgba(255,255,255,0.8)'}
+{name:'Light',layers:['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}','https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],attribution:ESRI_ATTR,maxNativeZoom:16,dot:'#e0e0e0',labelColor:'#1a1a2e',shadow:'0 1px 3px rgba(255,255,255,0.9),0 0 2px rgba(255,255,255,0.8)'},
+{name:'Dark',layers:['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}','https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],attribution:ESRI_ATTR,maxNativeZoom:16,dot:'#2d2d2d',labelColor:'#e8e0d4',shadow:'0 1px 4px rgba(0,0,0,0.9),0 0 2px rgba(0,0,0,0.9)'},
+{name:'Standard',layers:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxNativeZoom:19,dot:'#8fbc8f',labelColor:'#1a1a2e',shadow:'0 1px 3px rgba(255,255,255,0.9),0 0 2px rgba(255,255,255,0.8)'}
 ];
+function makeBasemap(s){
+return L.layerGroup(s.layers.map(function(u,i){
+return L.tileLayer(u,{attribution:i===0?s.attribution:'',maxZoom:19,maxNativeZoom:s.maxNativeZoom});
+}));
+}
 var currentStyleIdx=0;
-var currentTileLayer=L.tileLayer(MAP_STYLES[0].url,{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}).addTo(map);
+var currentTileLayer=makeBasemap(MAP_STYLES[0]).addTo(map);
 var currentLabelColor=MAP_STYLES[0].labelColor;
 var currentShadow=MAP_STYLES[0].shadow;
 
@@ -1133,7 +1142,7 @@ document.getElementById('mapStyleBtn').addEventListener('click',function(){
 currentStyleIdx=(currentStyleIdx+1)%MAP_STYLES.length;
 var s=MAP_STYLES[currentStyleIdx];
 map.removeLayer(currentTileLayer);
-currentTileLayer=L.tileLayer(s.url,{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(map);
+currentTileLayer=makeBasemap(s).addTo(map);
 currentLabelColor=s.labelColor;
 currentShadow=s.shadow;
 document.getElementById('mapStyleDot').style.background=s.dot;

@@ -257,7 +257,7 @@ body {
 
 .unmatched-panel {
     position: fixed;
-    bottom: 260px;
+    bottom: 300px;
     left: 16px;
     z-index: 1001;
     background: var(--surface);
@@ -487,31 +487,147 @@ body {
     text-align: center
 }
 
+/* ---------- Phones and small tablets ---------- */
+/* --header-h is set from script.js so floating panels sit just below the header. */
 @media (max-width:640px) {
-    .qr-panel {
-        width: 140px;
-        padding: 10px;
+    body {
+        height: 100dvh
     }
 
-    .qr-img {
-        width: 116px;
-        height: 116px;
+    .header {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        padding: 10px 12px
     }
 
-    .unmatched-panel {
-        max-width: calc(100vw - 32px);
-        max-height: 30vh;
-        bottom: 210px;
+    .logo-img {
+        gap: 16px
     }
 
-    .legend {
-        top: auto;
-        bottom: 16px;
-        right: 16px;
-        max-width: calc(100vw - 32px)
+    .logo-img img {
+        height: 26px;
+        max-width: 42vw
+    }
+
+    .header-right {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px
+    }
+
+    .title {
+        font-size: 18px
+    }
+
+    .pin-count {
+        font-size: 13px;
+        flex-shrink: 0
     }
 
     .status {
         display: none
+    }
+
+    /* The QR code is for people looking at the big screen; on a phone they're already here. */
+    .qr-panel {
+        display: none
+    }
+
+    /* Legend: collapsed to a small "Categories" button; tap to open. */
+    .legend {
+        top: calc(var(--header-h, 100px) + 10px);
+        right: 10px;
+        min-width: 0;
+        padding: 8px 12px;
+        border-radius: 14px;
+        max-height: calc(100dvh - var(--header-h, 100px) - 90px);
+        overflow-y: auto
+    }
+
+    .legend h3,
+    .unmatched-header h3 {
+        margin-bottom: 0;
+        font-size: 12px;
+        cursor: pointer;
+        user-select: none
+    }
+
+    .legend h3::after,
+    .unmatched-header h3::after {
+        content: ' \25BE'
+    }
+
+    .legend.open h3::after,
+    .unmatched-panel.open .unmatched-header h3::after {
+        content: ' \25B4'
+    }
+
+    .legend:not(.open) .legend-item,
+    .legend:not(.open) .dest-count,
+    .unmatched-panel:not(.open) .unmatched-hint,
+    .unmatched-panel:not(.open) .unmatched-list {
+        display: none
+    }
+
+    .legend.open h3 {
+        margin-bottom: 8px
+    }
+
+    .legend-item {
+        font-size: 13px
+    }
+
+    /* Controls: one compact row along the bottom. */
+    .left-controls {
+        top: auto;
+        bottom: 34px;
+        left: 10px;
+        right: 10px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px
+    }
+
+    .left-controls button {
+        padding: 8px 12px;
+        font-size: 13px;
+        border-radius: 14px
+    }
+
+    /* "Need Placement": collapsed under the zoom buttons; tap to open. */
+    .unmatched-panel {
+        top: calc(var(--header-h, 100px) + 90px);
+        bottom: auto;
+        left: 10px;
+        max-width: calc(100vw - 20px);
+        max-height: 40dvh;
+        padding: 8px 12px;
+        border-radius: 14px
+    }
+
+    .unmatched-header {
+        margin-bottom: 0
+    }
+
+    .unmatched-panel.open .unmatched-header {
+        margin-bottom: 8px
+    }
+
+    .unmatched-hint {
+        font-size: 13px
+    }
+
+    .announcement,
+    .toast {
+        top: calc(var(--header-h, 100px) + 10px)
+    }
+
+    .announcement {
+        padding: 10px 14px;
+        font-size: 13px
+    }
+
+    .leaflet-control-attribution {
+        font-size: 9px
     }
 }

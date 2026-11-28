@@ -1303,4 +1303,31 @@ function showToast(msg){var t=document.getElementById('toast');t.textContent=msg
 // ════════════ KICKOFF ════════════
 refresh(false);
 setInterval(function(){refresh(false)},REFRESH_MS);
+// ---------- Mobile layout helpers ----------
+// Expose the header's height so floating panels can sit right below it
+// (the header wraps to two lines on phones).
+(function(){
+var header=document.querySelector('.header');
+function setHeaderH(){
+if(header)document.documentElement.style.setProperty('--header-h',header.offsetHeight+'px');
+map.invalidateSize();
+}
+setHeaderH();
+window.addEventListener('resize',setHeaderH);
+window.addEventListener('load',setHeaderH);
+// On phones the legend and "Need Placement" panels start collapsed;
+// tapping their heading opens or closes them. No effect on desktop.
+// Opening one closes the other so they don't overlap on a small screen.
+var panels=[['.legend','.legend h3'],['#unmatchedPanel','#unmatchedPanel .unmatched-header h3']].map(function(pair){
+return{box:document.querySelector(pair[0]),head:document.querySelector(pair[1])};
+}).filter(function(p){return p.box&&p.head});
+panels.forEach(function(p){
+p.head.addEventListener('click',function(){
+var opening=!p.box.classList.contains('open');
+panels.forEach(function(o){o.box.classList.remove('open')});
+if(opening)p.box.classList.add('open');
+});
+});
 })();
+})();
+
